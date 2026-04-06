@@ -1,0 +1,193 @@
+﻿@model SV22T1020634.Models.Security.UserAccount
+
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<style>
+    .page-header {
+        background: white; padding: 20px 24px; border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px;
+    }
+    .page-header h3 { margin: 0; color: #ee4d2d; font-size: 24px; font-weight: 600; }
+
+    .profile-card {
+        background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        overflow: hidden; margin-bottom: 20px;
+    }
+    .profile-card-header {
+        background: linear-gradient(135deg, #ee4d2d, #ff6b35);
+        padding: 24px; text-align: center; color: white;
+    }
+    .profile-avatar {
+        width: 90px; height: 90px; border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 12px; font-size: 40px; color: white;
+        border: 3px solid rgba(255,255,255,0.4);
+    }
+    .profile-card-header h4 { margin: 0; font-weight: 600; font-size: 20px; }
+    .profile-card-header p { margin: 4px 0 0; opacity: 0.8; font-size: 13px; }
+
+    .profile-card-body { padding: 24px; }
+
+    .profile-menu {
+        background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        overflow: hidden; margin-bottom: 20px;
+    }
+    .profile-menu-item {
+        display: flex; align-items: center; gap: 12px;
+        padding: 16px 20px; text-decoration: none; color: #333;
+        border-bottom: 1px solid #f0f0f0; transition: all 0.2s;
+        font-size: 14px; font-weight: 500;
+    }
+    .profile-menu-item:last-child { border-bottom: none; }
+    .profile-menu-item:hover, .profile-menu-item.active {
+        background: #fff8f7; color: #ee4d2d; padding-left: 28px;
+    }
+    .profile-menu-item i { font-size: 18px; color: #888; }
+    .profile-menu-item:hover i, .profile-menu-item.active i { color: #ee4d2d; }
+    .profile-menu-item .badge { margin-left: auto; background: #ee4d2d; }
+
+    .form-label { font-weight: 500; color: #444; font-size: 14px; margin-bottom: 6px; }
+    .form-control {
+        border-radius: 4px; padding: 10px 14px; font-size: 14px;
+        border: 1px solid #ddd; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus { border-color: #ee4d2d; box-shadow: 0 0 0 3px rgba(238,77,45,.1); }
+    .form-control[readonly] { background: #fafafa; color: #888; }
+
+    .btn-save {
+        background: #ee4d2d; border: none; color: white; padding: 12px 32px;
+        border-radius: 4px; font-size: 15px; font-weight: 500; transition: background 0.2s;
+    }
+    .btn-save:hover { background: #d73211; color: white; }
+
+    .btn-password {
+        background: white; border: 2px solid #ee4d2d; color: #ee4d2d;
+        padding: 10px 24px; border-radius: 4px; font-size: 14px; font-weight: 500;
+        transition: all 0.2s; text-decoration: none;
+    }
+    .btn-password:hover { background: #ee4d2d; color: white; }
+
+    .info-box {
+        background: #fff8f7; border-radius: 6px; padding: 16px; margin-bottom: 16px;
+        border: 1px solid #ffdbcc;
+    }
+    .info-box h6 { color: #ee4d2d; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
+    .info-box p { color: #666; font-size: 13px; margin: 0; }
+</style>
+
+<div class="page-header">
+    <h3><i class="bi bi-person-circle me-2"></i>@ViewData["Title"]</h3>
+</div>
+
+<div class="row">
+    <!-- Left: Menu -->
+    <div class="col-lg-3">
+        <div class="profile-card">
+            <div class="profile-card-header">
+                <div class="profile-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <h4>@(Model?.DisplayName ?? User.Identity?.Name ?? "Khách hàng")</h4>
+                <p><i class="bi bi-envelope"></i> @(Model?.Email ?? "")</p>
+            </div>
+        </div>
+        <div class="profile-menu">
+            <a class="profile-menu-item active" href="/Account/Profile">
+                <i class="bi bi-person"></i> Thông tin cá nhân
+                <span class="badge bg-danger">!</span>
+            </a>
+            <a class="profile-menu-item" href="/Account/ChangePassword">
+                <i class="bi bi-key"></i> Đổi mật khẩu
+            </a>
+            <a class="profile-menu-item" href="/Orders">
+                <i class="bi bi-bag"></i> Đơn hàng của tôi
+            </a>
+            <a class="profile-menu-item" href="/Cart">
+                <i class="bi bi-cart3"></i> Giỏ hàng
+            </a>
+        </div>
+    </div>
+
+    <!-- Right: Form -->
+    <div class="col-lg-9">
+        <div class="profile-card">
+            <div class="profile-card-body">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 style="margin:0;font-weight:600;color:#333;">
+                        <i class="bi bi-pencil-square me-2" style="color:#ee4d2d;"></i>Chỉnh sửa thông tin
+                    </h5>
+                    <a asp-action="ChangePassword" class="btn-password">
+                        <i class="bi bi-key me-1"></i>Đổi mật khẩu
+                    </a>
+                </div>
+
+                <div class="info-box">
+                    <h6><i class="bi bi-info-circle me-1"></i>Lưu ý</h6>
+                    <p>Tên đăng nhập không thể thay đổi. Email được sử dụng để khôi phục tài khoản và nhận thông báo đơn hàng.</p>
+                </div>
+
+                <form asp-action="Profile" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="UserName" class="form-label">
+                                    <i class="bi bi-person me-1"></i>Tên đăng nhập
+                                </label>
+                                <input asp-for="UserName" class="form-control" readonly />
+                                <small class="text-muted">Tên đăng nhập không thể thay đổi</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label">
+                                    <i class="bi bi-envelope me-1"></i>Email
+                                </label>
+                                <input asp-for="Email" class="form-control" type="email" placeholder="email@example.com" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="DisplayName" class="form-label">
+                                    <i class="bi bi-tag me-1"></i>Tên hiển thị
+                                </label>
+                                <input asp-for="DisplayName" class="form-control" placeholder="Nhập tên hiển thị của bạn" />
+                                <small class="text-muted">Tên này sẽ hiển thị trên hệ thống khi bạn đặt hàng</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a asp-controller="Home" asp-action="Index" class="btn" style="background:#f5f5f5;color:#555;border:1px solid #ddd;padding:10px 20px;border-radius:4px;">
+                            <i class="bi bi-arrow-left me-1"></i>Quay lại
+                        </a>
+                        <button type="submit" class="btn-save">
+                            <i class="bi bi-check-circle me-2"></i>Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.profile-menu-item').forEach(function(item) {
+            item.addEventListener('click', function(e) {
+                if (this.getAttribute('href') === '#') { e.preventDefault(); }
+                document.querySelectorAll('.profile-menu-item').forEach(function(i) { i.classList.remove('active'); });
+                this.classList.add('active');
+            });
+        });
+    </script>
+}

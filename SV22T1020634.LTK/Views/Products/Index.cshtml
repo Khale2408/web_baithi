@@ -1,0 +1,260 @@
+﻿@model SV22T1020634.Models.Common.PagedResult<SV22T1020634.Models.Catalog.Product>
+@{
+    ViewData["Title"] = "Danh sách sản phẩm";
+}
+
+<style>
+    .filter-section {
+        background: white; padding: 20px; border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px;
+    }
+    .filter-section .form-label { font-size: 13px; font-weight: 500; color: #555; margin-bottom: 4px; }
+    .filter-section .form-control, .filter-section .form-select {
+        border-radius: 4px; padding: 8px 12px; font-size: 14px;
+        border: 1px solid #ddd; transition: border-color 0.2s;
+    }
+    .filter-section .form-control:focus, .filter-section .form-select:focus {
+        border-color: #ee4d2d; box-shadow: 0 0 0 3px rgba(238,77,45,.1);
+    }
+    .filter-btn {
+        background: #ee4d2d; border: none; color: white; padding: 8px 20px;
+        border-radius: 4px; font-size: 14px; font-weight: 500; transition: background 0.2s;
+    }
+    .filter-btn:hover { background: #d73211; }
+    .filter-btn i { margin-right: 4px; }
+    .page-title {
+        font-size: 22px; font-weight: 600; color: #333; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+    }
+    .page-title i { color: #ee4d2d; }
+    .results-info { font-size: 14px; color: #888; }
+    .sort-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        background: white; padding: 12px 16px; border-radius: 6px;
+        margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    }
+    .sort-bar select { border: 1px solid #ddd; border-radius: 4px; padding: 6px 10px; font-size: 13px; }
+    .view-toggle { display: flex; gap: 4px; }
+    .view-toggle button { background: white; border: 1px solid #ddd; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+    .view-toggle button.active { background: #ee4d2d; color: white; border-color: #ee4d2d; }
+</style>
+
+<div class="page-title">
+    <i class="bi bi-bag"></i>@ViewData["Title"]
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <form id="formSearch" method="post" asp-action="Search" asp-controller="Products">
+        @Html.AntiForgeryToken()
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-4 col-md-5">
+                <label class="form-label"><i class="bi bi-search"></i> Tìm kiếm</label>
+                <input type="text" name="SearchValue" value="@ViewBag.FilterSearchValue"
+                       class="form-control" placeholder="Nhập tên sản phẩm..." autofocus />
+            </div>
+            <div class="col-lg-3 col-md-4">
+                <label class="form-label"><i class="bi bi-grid-3x3-gap"></i> Danh mục</label>
+                <select name="CategoryID" class="form-select">
+                    <option value="0">-- Tất cả danh mục --</option>
+                    @foreach (var c in (List<SV22T1020634.Models.Catalog.Category>)(ViewBag.Categories ?? new List<SV22T1020634.Models.Catalog.Category>()))
+                    {
+                        if (ViewBag.FilterCategoryId == c.CategoryID)
+                        {
+                            <option value="@c.CategoryID" selected>@c.CategoryName</option>
+                        }
+                        else
+                        {
+                            <option value="@c.CategoryID">@c.CategoryName</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-3">
+                <label class="form-label"><i class="bi bi-coin"></i> Giá từ</label>
+                <input type="number" name="MinPrice" step="1000" placeholder="Tối thiểu (VNĐ)"
+                       value="@(ViewBag.FilterMinPrice > 0 ? ViewBag.FilterMinPrice : "")"
+                       class="form-control" />
+            </div>
+            <div class="col-lg-2 col-md-3">
+                <label class="form-label"><i class="bi bi-coin"></i> Giá đến</label>
+                <input type="number" name="MaxPrice" step="1000" placeholder="Tối đa (VNĐ)"
+                       value="@(ViewBag.FilterMaxPrice > 0 ? ViewBag.FilterMaxPrice : "")"
+                       class="form-control" />
+            </div>
+            <div class="col-lg-1">
+                <button type="button" id="searchBtn" class="filter-btn w-100">
+                    <i class="bi bi-search"></i> Lọc
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Sort & Results Info -->
+<div class="sort-bar">
+    <div class="results-info">
+        @{
+            var totalProducts = Model?.RowCount ?? 0;
+            var currentPage = Model?.Page ?? 1;
+            var totalPages = Model?.PageCount ?? 1;
+            var from = (currentPage - 1) * (Model?.PageSize ?? 10) + 1;
+            var to = Math.Min(currentPage * (Model?.PageSize ?? 10), totalProducts);
+        }
+        <span>Hiển thị <strong>@from - @to</strong> trong <strong>@totalProducts</strong> sản phẩm</span>
+        @if (!string.IsNullOrEmpty(ViewBag.FilterSearchValue))
+        {
+            <span> | Tìm kiếm: <strong>"@ViewBag.FilterSearchValue"</strong></span>
+        }
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div>
+            <select id="sortSelect" class="form-select" onchange="applySort()">
+                <option value="">Sắp xếp theo</option>
+                <option value="name-asc">Tên A → Z</option>
+                <option value="name-desc">Tên Z → A</option>
+                <option value="price-asc">Giá thấp → cao</option>
+                <option value="price-desc">Giá cao → thấp</option>
+            </select>
+        </div>
+        <div class="view-toggle">
+            <button class="active" onclick="setView('grid', this)" title="Lưới"><i class="bi bi-grid-3x3-gap"></i></button>
+            <button onclick="setView('list', this)" title="Danh sách"><i class="bi bi-list"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- Product Grid -->
+<div id="productTableContainer">
+    <partial name="_ProductGrid" model="Model" />
+</div>
+
+<!-- Modal for Quick View -->
+<div class="modal fade" id="dialogModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var currentGridView = 'grid';
+
+        function debounce(fn, delay) {
+            var t;
+            return function () { clearTimeout(t); t = setTimeout(fn, delay); };
+        }
+
+        async function doSearch(page) {
+            var form = document.getElementById('formSearch');
+            var token = form.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+            var data = new URLSearchParams(new FormData(form));
+            if (page) data.set('Page', page);
+            var sortVal = document.getElementById('sortSelect')?.value || '';
+            if (sortVal) data.set('sort', sortVal);
+            try {
+                var res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'RequestVerificationToken': token,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: data.toString()
+                });
+                if (res.ok) {
+                    var html = await res.text();
+                    document.getElementById('productTableContainer').innerHTML = html;
+                    if (window.focusFirstInvalid) window.focusFirstInvalid();
+                    var searchVal = form.querySelector('input[name="SearchValue"]')?.value || '';
+                    var params = new URLSearchParams();
+                    if (searchVal) params.set('searchValue', searchVal);
+                    params.set('page', page || 1);
+                    history.replaceState(null, '', window.location.pathname + '?' + params.toString());
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        function applySort() { doSearch(1); }
+
+        function setView(view, btn) {
+            currentGridView = view;
+            document.querySelectorAll('.view-toggle button').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            var grid = document.querySelector('.row-cols-1');
+            if (grid) {
+                if (view === 'list') {
+                    grid.className = 'row row-cols-1 g-3';
+                    grid.querySelectorAll('.col').forEach(function(col) {
+                        col.classList.remove('col-sm-2', 'col-md-3', 'col-lg-4', 'col-lg-5');
+                        col.classList.add('col-12');
+                    });
+                } else {
+                    grid.className = 'row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3';
+                    grid.querySelectorAll('.col').forEach(function(col) {
+                        col.classList.remove('col-12');
+                        col.classList.add('col-sm-2', 'col-md-3', 'col-lg-4');
+                    });
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('formSearch');
+            var input = form.querySelector('input[name="SearchValue"]');
+            var debounced = debounce(function () { doSearch(1); }, 400);
+            input.addEventListener('keyup', debounced);
+            document.getElementById('searchBtn').addEventListener('click', function () { doSearch(1); });
+
+            // Pagination click handler
+            document.getElementById('productTableContainer').addEventListener('click', function(e) {
+                var link = e.target.closest('.pagination .page-link');
+                if (link) {
+                    e.preventDefault();
+                    var page = link.getAttribute('data-page');
+                    if (page) doSearch(parseInt(page));
+                }
+                
+                // Add to cart handler
+                var addBtn = e.target.closest('.btn-add-to-cart');
+                if (addBtn) {
+                    e.preventDefault();
+                    var productId = addBtn.getAttribute('data-product-id');
+                    if (productId) addToCart(productId);
+                }
+            });
+        });
+
+        async function addToCart(productId) {
+            var form = document.getElementById('formSearch');
+            var token = form.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+            var formData = new FormData();
+            formData.append('__RequestVerificationToken', token);
+            formData.append('productId', productId);
+            formData.append('qty', 1);
+            
+            try {
+                var res = await fetch('/Cart/Add', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                if (res.ok) {
+                    var headerCart = document.querySelector('.header-cart');
+                    if (headerCart) {
+                        var badge = headerCart.querySelector('.cart-badge');
+                        var currentCount = parseInt(badge?.textContent || '0');
+                        badge = badge || document.createElement('span');
+                        badge.className = 'cart-badge';
+                        badge.textContent = currentCount + 1;
+                        if (!headerCart.querySelector('.cart-badge')) headerCart.appendChild(badge);
+                    }
+                    showToast('success', 'Đã thêm vào giỏ hàng!');
+                } else {
+                    showToast('error', 'Thêm vào giỏ thất bại!');
+                }
+            } catch (err) {
+                showToast('error', 'Lỗi: ' + err.message);
+            }
+        }
+    </script>
+}

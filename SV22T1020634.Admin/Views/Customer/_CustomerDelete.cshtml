@@ -1,0 +1,48 @@
+﻿@{
+    Layout = null;
+}
+@model SV22T1020634.Models.Partner.Customer
+<div class="p-3">
+    <h5>Bạn có chắc chắn muốn xóa khách hàng <strong>@Model.CustomerName</strong>?</h5>
+    <form id="formCustomerDelete" method="post" action="~/Customer/DeleteConfirmed">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.CustomerID" />
+        <div class="text-end mt-3">
+            <button type="submit" class="btn btn-danger">Xóa</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        </div>
+    </form>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var form = document.getElementById('formCustomerDelete');
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var url = form.action;
+            var token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+            var id = form.querySelector('input[name="id"]').value;
+            
+            try {
+                var res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: '__RequestVerificationToken=' + encodeURIComponent(token) + '&id=' + encodeURIComponent(id)
+                });
+                if (res.ok) {
+                    var html = await res.text();
+                    document.getElementById('customerTableContainer').innerHTML = html;
+                    var modalEl = document.getElementById('dialogModal');
+                    var modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                    modal.hide();
+                } else {
+                    showToast('Lỗi khi xóa', 'error');
+                }
+            } catch (err) {
+                showToast('Lỗi khi xóa: ' + err.message, 'error');
+            }
+        });
+    });
+</script>

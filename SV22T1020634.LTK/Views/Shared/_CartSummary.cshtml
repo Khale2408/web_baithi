@@ -1,0 +1,9 @@
+@model (int Count, decimal Total)
+<a href="/Cart" class="cart-link text-decoration-none d-flex align-items-center">
+    <i class="bi bi-cart3 fs-4"></i>
+    <span class="ms-2">Giỏ hàng</span>
+    @if (Model.Count > 0)
+    {
+        <span class="cart-badge">@Model.Count</span>
+    }
+</a>

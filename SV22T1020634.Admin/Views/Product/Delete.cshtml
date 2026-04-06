@@ -1,0 +1,16 @@
+﻿@model SV22T1020634.Models.Catalog.Product
+@{
+    ViewBag.Title = "Xóa Sản phẩm";
+}
+<h2>Xóa Sản phẩm</h2>
+<h3>Bạn có chắc chắn muốn xóa sản phẩm này?</h3>
+<div>
+    <h4>@Model.ProductName</h4>
+    <p>Giá: @Model.Price</p>
+    <p>Số lượng: @Model.Quantity</p>
+</div>
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="ProductID" />
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

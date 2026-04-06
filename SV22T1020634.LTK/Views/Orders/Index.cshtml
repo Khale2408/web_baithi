@@ -1,0 +1,177 @@
+﻿@model SV22T1020634.Models.Common.PagedResult<SV22T1020634.Models.Sales.OrderViewInfo>
+@using SV22T1020634.Models.Sales
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+
+<style>
+    .page-header {
+        background: white; padding: 20px 24px; border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .page-header h3 { margin: 0; color: #ee4d2d; font-size: 24px; font-weight: 600; }
+
+    .order-card {
+        background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        margin-bottom: 16px; overflow: hidden; transition: box-shadow 0.2s;
+    }
+    .order-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+
+    .order-card-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 16px 20px; border-bottom: 1px solid #f0f0f0; flex-wrap: wrap; gap: 8px;
+    }
+    .order-id { font-weight: 700; font-size: 16px; color: #333; }
+    .order-id small { font-weight: 400; font-size: 13px; color: #999; margin-left: 8px; }
+    .order-date { font-size: 13px; color: #888; }
+
+    .status-badge {
+        padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block;
+    }
+    .status-new { background: #e3f2fd; color: #1565c0; }
+    .status-accepted { background: #e8f5e9; color: #2e7d32; }
+    .status-shipping { background: #fff3e0; color: #e65100; }
+    .status-finished { background: #f3e5f5; color: #7b1fa2; }
+    .status-cancelled { background: #ffebee; color: #c62828; }
+    .status-rejected { background: #fce4ec; color: #ad1457; }
+
+    .order-card-body { padding: 16px 20px; }
+    .order-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+    .order-item:last-child { border-bottom: none; }
+    .order-item-img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #eee; }
+    .order-item-name { flex: 1; font-weight: 500; color: #333; font-size: 14px; }
+    .order-item-qty { color: #888; font-size: 13px; }
+    .order-item-price { font-weight: 600; color: #ee4d2d; font-size: 15px; }
+
+    .order-card-footer {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 20px; border-top: 1px solid #f0f0f0; background: #fafafa;
+        flex-wrap: wrap; gap: 8px;
+    }
+    .order-total { font-size: 18px; font-weight: 700; color: #ee4d2d; }
+    .order-total small { font-size: 13px; font-weight: 400; color: #888; }
+    .btn-detail {
+        background: #ee4d2d; border: none; color: white; padding: 8px 20px;
+        border-radius: 4px; font-size: 14px; font-weight: 500; text-decoration: none;
+        transition: background 0.2s;
+    }
+    .btn-detail:hover { background: #d73211; color: white; }
+
+    .empty-orders { text-align: center; padding: 60px 20px; }
+    .empty-orders i { font-size: 80px; color: #e0e0e0; }
+    .empty-orders h5 { margin: 20px 0 8px; color: #555; }
+    .empty-orders p { color: #999; margin-bottom: 24px; }
+</style>
+
+<div class="page-header">
+    <h3><i class="bi bi-bag me-2"></i>@ViewData["Title"]</h3>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-primary" style="border-radius:4px;">
+        <i class="bi bi-bag-check me-1"></i>Tiếp tục mua sắm
+    </a>
+</div>
+
+@if (Model == null || Model.DataItems == null || !Model.DataItems.Any())
+{
+    <div class="order-card">
+        <div class="empty-orders">
+            <i class="bi bi-bag-x"></i>
+            <h5>Bạn chưa có đơn hàng nào</h5>
+            <p>Hãy bắt đầu mua sắm để tạo đơn hàng đầu tiên!</p>
+            <a class="btn btn-primary" asp-controller="Products" asp-action="Index" style="background:#ee4d2d;border-color:#ee4d2d;border-radius:6px;">
+                <i class="bi bi-bag-check me-2"></i>Mua sắm ngay
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    foreach (var order in Model.DataItems)
+    {
+        var statusValue = (int)order.Status;
+        var statusClass = statusValue switch
+        {
+            1 => "status-new",
+            2 => "status-accepted",
+            3 => "status-shipping",
+            4 => "status-finished",
+            -1 => "status-cancelled",
+            -2 => "status-rejected",
+            _ => "status-new"
+        };
+        var statusText = ((OrderStatusEnum)order.Status).GetDescription();
+
+        <div class="order-card">
+            <div class="order-card-header">
+                <div>
+                    <span class="order-id">Đơn hàng #@order.OrderID<small>| @order.OrderTime.ToString("dd/MM/yyyy HH:mm")</small></span>
+                    <div class="order-date"><i class="bi bi-geo-alt"></i> @order.DeliveryAddress, @order.DeliveryProvince</div>
+                </div>
+                <span class="status-badge @statusClass">@statusText</span>
+            </div>
+            <div class="order-card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div style="font-size:13px;color:#888;margin-bottom:4px;">Khách hàng: <strong>@order.CustomerName</strong></div>
+                    </div>
+                </div>
+            </div>
+            <div class="order-card-footer">
+                <div>
+                    <span class="order-total">@order.TotalAmount?.ToString("N0") đ</span>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderID" class="btn-detail">
+                        <i class="bi bi-eye me-1"></i>Chi tiết
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Pagination -->
+    @if (Model.PageCount > 1)
+    {
+        <nav>
+            <ul class="pagination justify-content-center flex-wrap">
+                @{
+                    var total = Model.PageCount;
+                    var current = Model.Page;
+                    int left = Math.Max(1, current - 2);
+                    int right = Math.Min(total, current + 2);
+
+                    void RenderPage(int i)
+                    {
+                        <li class="page-item @(i == current ? "active" : "")">
+                            <a class="page-link" href="#" data-page="@i">@i</a>
+                        </li>;
+                    }
+
+                    if (current > 1)
+                    {
+                        <li class="page-item"><a class="page-link" href="#" data-page="@(current-1)"><i class="bi bi-chevron-left"></i></a></li>;
+                    }
+                    if (left > 1) { RenderPage(1); }
+                    if (left > 2) { <li class="page-item disabled"><span class="page-link">&hellip;</span></li>; }
+                    for (int i = left; i <= right; i++) { RenderPage(i); }
+                    if (right < total) { if (right < total - 1) { <li class="page-item disabled"><span class="page-link">&hellip;</span></li>; } RenderPage(total); }
+                    if (current < total) { <li class="page-item"><a class="page-link" href="#" data-page="@(current+1)"><i class="bi bi-chevron-right"></i></a></li>; }
+                }
+            </ul>
+        </nav>
+    }
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.pagination .page-link').forEach(function(link) {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var page = this.getAttribute('data-page');
+                    if (page) window.location.href = '/Orders?page=' + page;
+                });
+            });
+        });
+    </script>
+}

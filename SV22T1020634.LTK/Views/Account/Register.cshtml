@@ -1,0 +1,189 @@
+﻿@model SV22T1020634.Models.Security.UserAccount
+
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .auth-page {
+        min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 40px 0;
+    }
+    .auth-card {
+        background: white; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.1);
+        padding: 40px; max-width: 460px; width: 100%; margin: 0 auto;
+    }
+    .auth-card .auth-logo {
+        text-align: center; margin-bottom: 24px;
+    }
+    .auth-card .auth-logo i {
+        font-size: 52px; color: #ee4d2d;
+    }
+    .auth-card h2 {
+        text-align: center; color: #333; font-size: 24px; font-weight: 600; margin-bottom: 24px;
+    }
+    .auth-card .form-label {
+        font-weight: 500; color: #444; margin-bottom: 6px; font-size: 14px;
+    }
+    .auth-card .form-control {
+        border-radius: 4px; padding: 10px 14px; font-size: 14px;
+        border: 1px solid #ddd; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .auth-card .form-control:focus {
+        border-color: #ee4d2d; box-shadow: 0 0 0 3px rgba(238,77,45,.1);
+    }
+    .auth-card .form-help {
+        font-size: 12px; color: #888; margin-top: 4px;
+    }
+    .auth-card .btn-register {
+        background: #ee4d2d; border: none; color: white; width: 100%;
+        padding: 12px; font-size: 15px; font-weight: 500; border-radius: 4px;
+        transition: background 0.2s, transform 0.1s;
+    }
+    .auth-card .btn-register:hover { background: #d73211; transform: translateY(-1px); }
+    .auth-card .btn-register:active { transform: translateY(0); }
+    .auth-card .auth-divider {
+        text-align: center; margin: 20px 0; position: relative;
+    }
+    .auth-card .auth-divider::before {
+        content: ''; position: absolute; top: 50%; left: 0; right: 0;
+        height: 1px; background: #eee;
+    }
+    .auth-card .auth-divider span {
+        background: white; padding: 0 16px; position: relative; color: #999; font-size: 13px;
+    }
+    .auth-card .auth-footer {
+        text-align: center; margin-top: 20px; color: #666; font-size: 14px;
+    }
+    .auth-card .auth-footer a {
+        color: #ee4d2d; text-decoration: none; font-weight: 500;
+    }
+    .auth-card .auth-footer a:hover { text-decoration: underline; }
+    .auth-card .password-strength {
+        height: 4px; border-radius: 2px; margin-top: 6px; transition: background 0.3s;
+    }
+    .auth-card .password-strength.weak { background: #ff4d4d; }
+    .auth-card .password-strength.medium { background: #ffaa00; }
+    .auth-card .password-strength.strong { background: #00c853; }
+    .auth-card .alert { border-radius: 4px; font-size: 14px; }
+    .auth-card .input-icon-wrapper {
+        position: relative;
+    }
+    .auth-card .input-icon-wrapper .form-control {
+        padding-right: 40px;
+    }
+    .auth-card .input-icon-wrapper .toggle-password {
+        position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+        background: none; border: none; color: #999; cursor: pointer; padding: 0;
+        font-size: 18px;
+    }
+</style>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="bi bi-person-plus-fill"></i>
+        </div>
+        <h2>Tạo tài khoản mới</h2>
+
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="UserName" class="form-label">
+                    <i class="bi bi-person me-1"></i>Tên đăng nhập
+                </label>
+                <input asp-for="UserName" class="form-control" placeholder="VD: nguyenvana" autofocus />
+                <span asp-validation-for="UserName" class="text-danger"></span>
+                <div class="form-help">Tên đăng nhập từ 3-30 ký tự, không chứa khoảng trắng</div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">
+                    <i class="bi bi-envelope me-1"></i>Email
+                </label>
+                <input asp-for="Email" class="form-control" type="email" placeholder="VD: email@example.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">
+                    <i class="bi bi-lock me-1"></i>Mật khẩu
+                </label>
+                <div class="input-icon-wrapper">
+                    <input type="password" name="password" id="registerPassword" class="form-control"
+                           placeholder="Tối thiểu 6 ký tự" />
+                    <button type="button" class="toggle-password" onclick="togglePassword('registerPassword', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <div class="password-strength" id="passwordStrength"></div>
+                <div class="form-help">Mật khẩu nên gồm chữ, số và ký tự đặc biệt để tăng bảo mật</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="confirmPassword" class="form-label">
+                    <i class="bi bi-lock-fill me-1"></i>Xác nhận mật khẩu
+                </label>
+                <div class="input-icon-wrapper">
+                    <input type="password" name="confirmPassword" id="confirmPassword" class="form-control"
+                           placeholder="Nhập lại mật khẩu" />
+                    <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="agreeTerms" required />
+                    <label class="form-check-label" for="agreeTerms" style="font-size:13px;">
+                        Tôi đồng ý với <a href="#" style="color:#ee4d2d;">Điều khoản sử dụng</a> và <a href="#" style="color:#ee4d2d;">Chính sách bảo mật</a>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-register">
+                <i class="bi bi-pencil-square me-2"></i>Đăng ký
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Đã có tài khoản? <a asp-controller="Account" asp-action="Login">Đăng nhập ngay</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Toggle password visibility
+        function togglePassword(inputId, btn) {
+            var input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerHTML = '<i class="bi bi-eye-slash"></i>';
+            } else {
+                input.type = 'password';
+                btn.innerHTML = '<i class="bi bi-eye"></i>';
+            }
+        }
+
+        // Password strength indicator
+        document.getElementById('registerPassword').addEventListener('input', function() {
+            var val = this.value;
+            var strength = document.getElementById('passwordStrength');
+            strength.className = 'password-strength';
+            if (val.length === 0) {
+                strength.style.background = 'none';
+            } else if (val.length < 6) {
+                strength.classList.add('weak');
+            } else if (val.length < 10 || !/[A-Z]/.test(val) || !/[0-9]/.test(val)) {
+                strength.classList.add('medium');
+            } else {
+                strength.classList.add('strong');
+            }
+        });
+    </script>
+}

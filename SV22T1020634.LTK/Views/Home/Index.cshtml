@@ -1,0 +1,246 @@
+﻿@model SV22T1020634.Models.Common.PagedResult<SV22T1020634.Models.Catalog.Product>
+@{
+    ViewData["Title"] = "Trang chủ - LTK Shop";
+    ViewData["Description"] = "Mua sắm thông minh với LTK Shop - Hàng ngàn sản phẩm chất lượng, giá tốt, giao hàng nhanh chóng toàn quốc";
+    ViewData["Keywords"] = "mua sắm online, thời trang, điện tử, gia dụng, LTK Shop";
+}
+
+<style>
+    /* Hero Banner */
+    .hero-section {
+        background: linear-gradient(135deg, #ee4d2d 0%, #ff6b35 50%, #ff9a3c 100%);
+        color: white;
+        padding: 56px 0;
+        margin: -24px 0 28px 0;
+        border-radius: 0 0 12px 12px;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 500px;
+        height: 500px;
+        background: rgba(255,255,255,0.06);
+        border-radius: 50%;
+    }
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.04);
+        border-radius: 50%;
+    }
+    .hero-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        line-height: 1.2;
+    }
+    .hero-subtitle {
+        font-size: 16px;
+        opacity: 0.9;
+        margin-bottom: 20px;
+    }
+    .hero-stats {
+        display: flex; gap: 32px; margin-top: 20px;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat-value { font-size: 28px; font-weight: 700; }
+    .hero-stat-label { font-size: 13px; opacity: 0.8; }
+
+    /* Feature Boxes */
+    .feature-box {
+        background: white; padding: 24px 20px; border-radius: 6px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.08); text-align: center;
+        transition: transform 0.25s, box-shadow 0.25s; height: 100%;
+    }
+    .feature-box:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+    .feature-icon { font-size: 42px; color: #ee4d2d; margin-bottom: 14px; }
+    .feature-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: #333; }
+    .feature-desc { font-size: 13px; color: #888; margin: 0; }
+
+    /* Section Title */
+    .section-header {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #ee4d2d;
+    }
+    .section-title {
+        font-size: 20px; font-weight: 600; color: #333; display: flex; align-items: center; gap: 8px; margin: 0;
+    }
+    .section-title i { color: #ee4d2d; }
+    .section-link { font-size: 14px; color: #ee4d2d; text-decoration: none; font-weight: 500; }
+    .section-link:hover { text-decoration: underline; }
+
+    /* Quick Category Cards */
+    .quick-cat-card {
+        background: white; border-radius: 6px; padding: 20px 16px; text-align: center;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: all 0.25s;
+        text-decoration: none; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; color: #333; height: 100%; min-height: 120px;
+    }
+    .quick-cat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,.12); color: #ee4d2d; }
+    .quick-cat-icon { font-size: 36px; margin-bottom: 10px; line-height: 1; }
+    .quick-cat-name { font-size: 14px; font-weight: 500; white-space: nowrap; }
+
+    /* Promotion Banner */
+    .promo-banner {
+        background: linear-gradient(135deg, #fff8f7, #fff0ec);
+        border: 2px dashed #ee4d2d;
+        border-radius: 8px;
+        padding: 24px;
+        text-align: center;
+        margin: 28px 0;
+    }
+    .promo-banner h4 { color: #ee4d2d; font-weight: 700; margin-bottom: 4px; }
+    .promo-banner p { color: #666; font-size: 14px; margin: 0; }
+</style>
+
+<!-- Hero Banner -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <div class="hero-title">Chào mừng đến với LTK Shop</div>
+                <div class="hero-subtitle">Mua sắm thông minh - Giá tốt mỗi ngày - Giao hàng nhanh chóng</div>
+                <div class="d-flex gap-3">
+                    <a class="btn btn-light btn-lg px-4" asp-controller="Products" asp-action="Index" style="border-radius:4px;font-weight:500;">
+                        <i class="bi bi-bag-check me-2"></i>Khám phá ngay
+                    </a>
+                    <a class="btn btn-outline-light btn-lg px-4" asp-controller="Home" asp-action="Privacy" style="border-radius:4px;font-weight:500;">
+                        <i class="bi bi-info-circle me-2"></i>Tìm hiểu thêm
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat"><div class="hero-stat-value">10K+</div><div class="hero-stat-label">Sản phẩm</div></div>
+                    <div class="hero-stat"><div class="hero-stat-value">5K+</div><div class="hero-stat-label">Khách hàng</div></div>
+                    <div class="hero-stat"><div class="hero-stat-value">4.8★</div><div class="hero-stat-label">Đánh giá</div></div>
+                </div>
+            </div>
+            <div class="col-md-5 text-center d-none d-md-block">
+                <i class="bi bi-bag-check-fill" style="font-size:120px;opacity:0.15;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<div class="row mb-5">
+    <div class="col-md-4 mb-3">
+        <div class="feature-box">
+            <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+            <div class="feature-title">Chất lượng đảm bảo</div>
+            <p class="feature-desc">Sản phẩm chính hãng 100%, được kiểm định kỹ lưỡng trước khi giao đến tay bạn</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="feature-box">
+            <div class="feature-icon"><i class="bi bi-truck"></i></div>
+            <div class="feature-title">Giao hàng nhanh</div>
+            <p class="feature-desc">Vận chuyển toàn quốc, giao hàng trong 2-5 ngày làm việc với phí ship hợp lý</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="feature-box">
+            <div class="feature-icon"><i class="bi bi-headset"></i></div>
+            <div class="feature-title">Hỗ trợ 24/7</div>
+            <p class="feature-desc">Đội ngũ tư vấn nhiệt tình, sẵn sàng hỗ trợ bạn mọi lúc qua điện thoại & chat</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Categories -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="section-header">
+            <h2 class="section-title"><i class="bi bi-grid-3x3-gap"></i> Danh mục nhanh</h2>
+            <a class="section-link" asp-controller="Products" asp-action="Index">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <a class="quick-cat-card h-100" asp-controller="Products" asp-action="Index" asp-route-categoryId="1">
+                    <div class="quick-cat-icon"><i class="bi bi-laptop"></i></div>
+                    <div class="quick-cat-name">Điện tử</div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a class="quick-cat-card h-100" asp-controller="Products" asp-action="Index" asp-route-categoryId="2">
+                    <div class="quick-cat-icon"><i class="bi bi-tshirt"></i></div>
+                    <div class="quick-cat-name">Thời trang</div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a class="quick-cat-card h-100" asp-controller="Products" asp-action="Index" asp-route-categoryId="3">
+                    <div class="quick-cat-icon"><i class="bi bi-house"></i></div>
+                    <div class="quick-cat-name">Gia dụng</div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a class="quick-cat-card h-100" asp-controller="Products" asp-action="Index" asp-route-categoryId="4">
+                    <div class="quick-cat-icon"><i class="bi bi-diamond"></i></div>
+                    <div class="quick-cat-name">Trang sức</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Promo Banner -->
+<div class="promo-banner">
+    <h4><i class="bi bi-lightning-fill"></i> Ưu đãi đặc biệt hôm nay</h4>
+    <p>Giảm giá lên đến 30% cho tất cả sản phẩm mới - Đặt hàng ngay hôm nay!</p>
+</div>
+
+<!-- Featured Products -->
+<div class="mb-4">
+    <div class="section-header">
+        <h2 class="section-title"><i class="bi bi-fire"></i> Sản phẩm nổi bật</h2>
+        <a class="section-link" asp-controller="Products" asp-action="Index">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div id="homeFeatured">
+        <partial name="_ProductGrid" model="Model" />
+    </div>
+</div>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert d-flex align-items-center justify-content-between flex-wrap gap-3"
+                 style="background:#fff8f7;border:1px solid #ffdbcc;border-radius:8px;padding:20px 24px;">
+                <div>
+                    <h5 class="mb-1" style="color:#ee4d2d;"><i class="bi bi-person-plus me-2"></i>Bạn chưa có tài khoản?</h5>
+                    <p class="mb-0 text-muted" style="font-size:14px;">Đăng ký ngay để hưởng nhiều ưu đãi và theo dõi đơn hàng dễ dàng!</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                    <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var links = document.querySelectorAll('.quick-cat-card');
+            links.forEach(function(link) {
+                link.addEventListener('mouseenter', function() {
+                    this.querySelector('.quick-cat-icon').style.transform = 'scale(1.1)';
+                    this.querySelector('.quick-cat-icon').style.transition = 'transform 0.2s';
+                });
+                link.addEventListener('mouseleave', function() {
+                    this.querySelector('.quick-cat-icon').style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+}

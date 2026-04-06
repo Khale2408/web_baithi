@@ -1,0 +1,509 @@
+﻿@using SV22T1020634.LTK.AppCodes
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>@ViewData["Title"] - LTK Shop</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="@(ViewData["Description"] ?? "LTK Shop - Mua sắm online với hàng ngàn sản phẩm chất lượng, giá tốt nhất, giao hàng nhanh chóng toàn quốc")" />
+    <meta name="keywords" content="@(ViewData["Keywords"] ?? "mua sắm online, thời trang, điện tử, gia dụng, giá rẻ, giao hàng nhanh")" />
+    <meta name="author" content="LTK Shop" />
+    <meta name="robots" content="index, follow" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="@ViewData["Title"] - LTK Shop" />
+    <meta property="og:description" content="@(ViewData["Description"] ?? "Mua sắm thông minh với LTK Shop")" />
+    <meta property="og:site_name" content="LTK Shop" />
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="@ViewData["Title"] - LTK Shop" />
+    <meta name="twitter:description" content="@(ViewData["Description"] ?? "Mua sắm thông minh với LTK Shop")" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    
+    <!-- Fonts - optimized loading -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Critical CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root {
+            --primary-orange: #ee4d2d;
+            --primary-hover: #d73211;
+            --text-primary: #333;
+            --text-secondary: #757575;
+            --border-color: #e5e5e5;
+            --bg-light: #f5f5f5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-primary);
+        }
+
+        /* Top Banner */
+        .top-banner {
+            background: linear-gradient(0deg, #f53d2d, #f63);
+            color: white;
+            font-size: 13px;
+            padding: 6px 0;
+        }
+        .top-banner a { color: white; text-decoration: none; margin: 0 8px; transition: opacity 0.2s; }
+        .top-banner a:hover { opacity: 0.8; }
+
+        /* Header */
+        .main-header {
+            background: linear-gradient(-180deg, #f53d2d, #f63);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,.15);
+        }
+
+        .header-top { padding: 10px 0; }
+
+        .logo {
+            display: flex; align-items: center; color: white;
+            text-decoration: none; font-size: 26px; font-weight: 700; letter-spacing: -0.5px;
+        }
+        .logo:hover { color: white; opacity: 0.9; }
+        .logo i { font-size: 32px; margin-right: 6px; }
+
+        .search-wrapper { flex: 1; max-width: 700px; margin: 0 20px; }
+        .search-box {
+            background: white; border-radius: 2px; display: flex;
+            height: 38px; box-shadow: 0 1px 1px rgba(0,0,0,.09);
+        }
+        .search-box input { flex: 1; border: none; padding: 0 16px; font-size: 14px; outline: none; }
+        .search-box button {
+            background: var(--primary-orange); border: none; color: white;
+            padding: 0 20px; cursor: pointer; border-radius: 0 2px 2px 0; transition: background 0.2s;
+        }
+        .search-box button:hover { background: var(--primary-hover); }
+
+        .header-cart {
+            position: relative; color: white; text-decoration: none;
+            padding: 6px 12px; display: flex; align-items: center; transition: opacity 0.2s;
+        }
+        .header-cart:hover { color: white; opacity: 0.8; }
+        .header-cart i { font-size: 24px; }
+        .cart-badge {
+            position: absolute; top: -2px; right: 0; background: white; color: var(--primary-orange);
+            border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 600; min-width: 18px; text-align: center;
+        }
+
+        .user-menu { color: white; display: flex; align-items: center; gap: 6px; }
+        .user-menu a { color: white; text-decoration: none; padding: 6px 12px; font-size: 13px; transition: opacity 0.2s; }
+        .user-menu a:hover { opacity: 0.8; }
+
+        .user-dropdown { position: relative; }
+        .user-dropdown .dropdown-toggle {
+            background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); 
+            color: white; padding: 8px 16px; border-radius: 20px;
+            cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 14px;
+            font-weight: 500; transition: all 0.2s;
+        }
+        .user-dropdown .dropdown-toggle:hover { 
+            background: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.5);
+        }
+        .user-dropdown .dropdown-menu {
+            border: none; box-shadow: 0 4px 16px rgba(0,0,0,.18); border-radius: 4px;
+            margin-top: 6px; min-width: 180px; background: white !important; z-index: 1050;
+        }
+        .user-dropdown .dropdown-item,
+        .user-dropdown .dropdown-item:link,
+        .user-dropdown .dropdown-item:visited { 
+            padding: 10px 20px !important; 
+            font-size: 14px !important; 
+            color: #000000 !important; 
+            display: flex !important; 
+            align-items: center !important; 
+            gap: 8px !important; 
+            text-decoration: none !important; 
+            font-weight: 500 !important;
+            background: transparent !important;
+        }
+        .user-dropdown .dropdown-item i { 
+            font-size: 16px !important; 
+            color: #000000 !important; 
+        }
+        .user-dropdown .dropdown-item:hover,
+        .user-dropdown .dropdown-item:focus,
+        .user-dropdown .dropdown-item:active { 
+            background: #fff5f3 !important; 
+            color: #ee4d2d !important; 
+        }
+        .user-dropdown .dropdown-item:hover i,
+        .user-dropdown .dropdown-item:focus i,
+        .user-dropdown .dropdown-item:active i { 
+            color: #ee4d2d !important; 
+        }
+        .user-dropdown .dropdown-divider { margin: 8px 0 !important; border-color: #ddd !important; }
+
+        /* Category Navigation Bar */
+        .category-nav {
+            background: white; border-bottom: 1px solid var(--border-color);
+            padding: 0;
+        }
+        .category-nav-inner {
+            display: flex; align-items: center; gap: 0;
+        }
+        .category-nav-item {
+            padding: 10px 16px; color: var(--text-primary); text-decoration: none;
+            font-size: 14px; font-weight: 400; white-space: nowrap;
+            border-bottom: 2px solid transparent; transition: all 0.2s;
+        }
+        .category-nav-item:hover { color: var(--primary-orange); border-bottom-color: var(--primary-orange); }
+        .category-nav-item i { margin-right: 4px; }
+        .category-nav-item.active { color: var(--primary-orange); font-weight: 500; }
+
+        main { min-height: calc(100vh - 350px); padding: 24px 0; }
+        .container { max-width: 1200px; }
+
+        /* Footer */
+        .main-footer {
+            background: white; border-top: 4px solid var(--primary-orange);
+            padding: 40px 0 20px; margin-top: 40px;
+        }
+        .footer-section { margin-bottom: 30px; }
+        .footer-section h6 { font-size: 14px; font-weight: 700; text-transform: uppercase; margin-bottom: 16px; color: var(--text-primary); }
+        .footer-section ul { list-style: none; padding: 0; }
+        .footer-section ul li { margin-bottom: 8px; }
+        .footer-section a { color: var(--text-secondary); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+        .footer-section a:hover { color: var(--primary-orange); }
+        .footer-bottom { border-top: 1px solid var(--border-color); padding-top: 20px; margin-top: 20px; text-align: center; color: var(--text-secondary); font-size: 13px; }
+        .social-links a {
+            display: inline-block; width: 32px; height: 32px; line-height: 32px; text-align: center;
+            border-radius: 50%; background: #f5f5f5; color: var(--text-secondary); margin-right: 8px; transition: all 0.2s;
+        }
+        .social-links a:hover { background: var(--primary-orange); color: white; }
+
+        /* Buttons */
+        .btn-primary { background: var(--primary-orange); border-color: var(--primary-orange); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: white; }
+        .btn-outline-primary { color: var(--primary-orange); border-color: var(--primary-orange); }
+        .btn-outline-primary:hover { background: var(--primary-orange); border-color: var(--primary-orange); color: white; }
+
+        /* Toast */
+        #toastContainer { position: fixed; top: 80px; right: 20px; z-index: 9999; }
+        .toast { border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.15); min-width: 280px; }
+
+        /* Back to Top Button */
+        #backToTop {
+            position: fixed; bottom: 30px; right: 30px; z-index: 999;
+            background: var(--primary-orange); color: white; width: 45px; height: 45px;
+            border-radius: 50%; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(238,77,45,.4);
+            display: none; align-items: center; justify-content: center; font-size: 20px;
+            transition: all 0.3s; opacity: 0; transform: translateY(20px);
+        }
+        #backToTop.show { display: flex; opacity: 1; transform: translateY(0); }
+        #backToTop:hover { background: var(--primary-hover); transform: translateY(-3px); box-shadow: 0 6px 16px rgba(238,77,45,.5); }
+
+        /* Smooth Scroll */
+        html { scroll-behavior: smooth; }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block; width: 20px; height: 20px;
+            border: 3px solid rgba(255,255,255,.3); border-radius: 50%;
+            border-top-color: white; animation: spin 0.8s linear infinite;
+        }
+        @@keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Image Lazy Load Effect */
+        img[loading="lazy"] { opacity: 0; transition: opacity 0.3s; }
+        img[loading="lazy"].loaded { opacity: 1; }
+    </style>
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-banner">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="#"><i class="bi bi-facebook"></i></a>
+                    <a href="#"><i class="bi bi-instagram"></i></a>
+                    <a href="#"><i class="bi bi-youtube"></i></a>
+                </div>
+                <div>
+                    <a href="#"><i class="bi bi-bell"></i> Thông báo</a>
+                    <a href="#"><i class="bi bi-question-circle"></i> Hỗ trợ</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="main-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center flex-grow-1">
+                        <a href="/" class="logo">
+                            <i class="bi bi-shop"></i>LTK Shop
+                        </a>
+                        <div class="search-wrapper">
+                            <form asp-controller="Products" asp-action="Index" method="get">
+                                <div class="search-box">
+                                    <input type="text" name="searchValue" value="@ViewBag.FilterSearchValue" placeholder="Tìm kiếm sản phẩm..." />
+                                    <button type="submit"><i class="bi bi-search"></i></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        @{
+                            var session = HttpContextAccessor.HttpContext?.Session;
+                            var cartSummary = session != null ? CartHelper.GetCartSummary(session) : (Count: 0, Total: 0m);
+                            var cartCount = cartSummary.Count;
+                        }
+                        <a href="/Cart" class="header-cart">
+                            <i class="bi bi-cart3"></i>
+                            @if (cartCount > 0)
+                            {
+                                <span class="cart-badge">@cartCount</span>
+                            }
+                        </a>
+                        <div class="user-menu">
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <div class="user-dropdown dropdown">
+                                    <button class="dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-person-circle"></i>
+                                        @User.Identity.Name
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="/Account/Profile" style="color: #000 !important;"><i class="bi bi-person" style="color: #000;"></i> Tài khoản của tôi</a></li>
+                                        <li><a class="dropdown-item" href="/Orders" style="color: #000 !important;"><i class="bi bi-bag" style="color: #000;"></i> Đơn mua</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form asp-controller="Account" asp-action="Logout" method="post" style="margin: 0;">
+                                                <button type="submit" class="dropdown-item" style="color: #000 !important; border: none; background: none; width: 100%; text-align: left; cursor: pointer;">
+                                                    <i class="bi bi-box-arrow-right" style="color: #000;"></i> Đăng xuất
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            }
+                            else
+                            {
+                                <a href="/Account/Register"><i class="bi bi-pencil-square"></i> Đăng ký</a>
+                                <span style="color:rgba(255,255,255,0.5)">|</span>
+                                <a href="/Account/Login"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Category Navigation -->
+    <nav class="category-nav">
+        <div class="container">
+            <div class="category-nav-inner">
+                <a class="category-nav-item active" href="/Products">
+                    <i class="bi bi-grid-3x3-gap"></i> Tất cả
+                </a>
+                <a class="category-nav-item" href="/Products?categoryId=1">
+                    <i class="bi bi-laptop"></i> Điện tử
+                </a>
+                <a class="category-nav-item" href="/Products?categoryId=2">
+                    <i class="bi bi-tshirt"></i> Thời trang
+                </a>
+                <a class="category-nav-item" href="/Products?categoryId=3">
+                    <i class="bi bi-house"></i> Gia dụng
+                </a>
+                <a class="category-nav-item" href="/Products?categoryId=4">
+                    <i class="bi bi-diamond"></i> Trang sức
+                </a>
+                <a class="category-nav-item" href="/Products?categoryId=5">
+                    <i class="bi bi-book"></i> Sách
+                </a>
+                <a class="category-nav-item" href="/Products?categoryId=6">
+                    <i class="bi bi-heart-pulse"></i> Sức khỏe
+                </a>
+                <a class="category-nav-item" href="/Products?categoryId=7">
+                    <i class="bi bi-bicycle"></i> Thể thao
+                </a>
+                <a class="category-nav-item" href="/Products?categoryId=8">
+                    <i class="bi bi-controller"></i> Game
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 footer-section">
+                    <h6>Chăm sóc khách hàng</h6>
+                    <ul>
+                        <li><a href="#">Trung tâm trợ giúp</a></li>
+                        <li><a href="#">Hướng dẫn mua hàng</a></li>
+                        <li><a href="#">Thanh toán</a></li>
+                        <li><a href="#">Vận chuyển</a></li>
+                        <li><a href="#">Trả hàng & Hoàn tiền</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 footer-section">
+                    <h6>Về LTK Shop</h6>
+                    <ul>
+                        <li><a href="#">Giới thiệu</a></li>
+                        <li><a href="#">Tuyển dụng</a></li>
+                        <li><a href="#">Điều khoản</a></li>
+                        <li><a href="#">Chính sách bảo mật</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 footer-section">
+                    <h6>Thanh toán</h6>
+                    <ul>
+                        <li><a href="#"><i class="bi bi-credit-card"></i> Thẻ tín dụng/Ghi nợ</a></li>
+                        <li><a href="#"><i class="bi bi-bank"></i> Ngân hàng</a></li>
+                        <li><a href="#"><i class="bi bi-wallet2"></i> Ví điện tử</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 footer-section">
+                    <h6>Theo dõi chúng tôi</h6>
+                    <ul>
+                        <li><a href="#"><i class="bi bi-facebook"></i> Facebook</a></li>
+                        <li><a href="#"><i class="bi bi-instagram"></i> Instagram</a></li>
+                        <li><a href="#"><i class="bi bi-youtube"></i> YouTube</a></li>
+                    </ul>
+                    <div class="social-links mt-3">
+                        <a href="#"><i class="bi bi-facebook"></i></a>
+                        <a href="#"><i class="bi bi-instagram"></i></a>
+                        <a href="#"><i class="bi bi-youtube"></i></a>
+                        <a href="#"><i class="bi bi-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="mb-0">© 2026 LTK Shop. Tất cả các quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" aria-label="Về đầu trang" title="Về đầu trang">
+        <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                showToast('success', '@TempData["Success"]');
+            });
+        </script>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                showToast('error', '@TempData["Error"]');
+            });
+        </script>
+    }
+
+    <script>
+        // Toast notification function
+        function showToast(type, message) {
+            const toastContainer = document.getElementById('toastContainer');
+            const toastId = 'toast-' + Date.now();
+            const bgClass = type === 'success' ? 'bg-success' : 'bg-danger';
+            const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
+            const toastHtml = `
+                <div id="${toastId}" class="toast ${bgClass} text-white" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header ${bgClass} text-white">
+                        <i class="bi bi-${icon} me-2"></i>
+                        <strong class="me-auto">${type === 'success' ? 'Thành công' : 'Lỗi'}</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">${message}</div>
+                </div>`;
+            toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement, { delay: 3500 });
+            toast.show();
+            toastElement.addEventListener('hidden.bs.toast', function() { toastElement.remove(); });
+        }
+
+        // Back to Top functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const backToTop = document.getElementById('backToTop');
+            
+            // Show/hide button on scroll
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    backToTop.classList.add('show');
+                } else {
+                    backToTop.classList.remove('show');
+                }
+            });
+            
+            // Scroll to top on click
+            backToTop.addEventListener('click', function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Lazy load images
+            const lazyImages = document.querySelectorAll('img[loading="lazy"]');
+            if ('IntersectionObserver' in window) {
+                const imageObserver = new IntersectionObserver(function(entries) {
+                    entries.forEach(function(entry) {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            img.addEventListener('load', function() {
+                                img.classList.add('loaded');
+                            });
+                            if (img.complete) img.classList.add('loaded');
+                            imageObserver.unobserve(img);
+                        }
+                    });
+                });
+                lazyImages.forEach(function(img) { imageObserver.observe(img); });
+            } else {
+                // Fallback for older browsers
+                lazyImages.forEach(function(img) { img.classList.add('loaded'); });
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

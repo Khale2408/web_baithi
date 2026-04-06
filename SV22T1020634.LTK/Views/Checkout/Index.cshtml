@@ -1,0 +1,219 @@
+﻿@{
+    ViewData["Title"] = "Thanh toán";
+}
+
+<style>
+    .checkout-header {
+        background: white; padding: 20px 24px; border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px;
+    }
+    .checkout-header h3 { margin: 0; color: #ee4d2d; font-size: 24px; font-weight: 600; }
+    .checkout-header .step-info { font-size: 13px; color: #888; margin-top: 4px; }
+
+    .checkout-card {
+        background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        padding: 24px; margin-bottom: 20px;
+    }
+    .checkout-card h5 {
+        font-size: 16px; font-weight: 600; color: #333; margin-bottom: 16px;
+        padding-bottom: 10px; border-bottom: 1px solid #eee;
+    }
+    .checkout-card h5 i { color: #ee4d2d; margin-right: 6px; }
+
+    .form-label { font-weight: 500; color: #444; font-size: 14px; margin-bottom: 6px; }
+    .form-control, .form-select {
+        border-radius: 4px; padding: 10px 14px; font-size: 14px;
+        border: 1px solid #ddd; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #ee4d2d; box-shadow: 0 0 0 3px rgba(238,77,45,.1);
+    }
+
+    .order-summary-card {
+        background: #fff8f7; border: 1px dashed #ffcdb7; border-radius: 8px;
+        padding: 20px;
+    }
+    .order-summary-card h5 { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 16px; }
+
+    .summary-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+    .summary-item:last-of-type { border-bottom: none; }
+    .summary-item .name { color: #555; }
+    .summary-item .price { font-weight: 500; color: #333; }
+    .summary-item .qty { color: #999; font-size: 13px; }
+    .summary-total { display: flex; justify-content: space-between; padding: 16px 0 0; margin-top: 8px; border-top: 2px dashed #ee4d2d; }
+    .summary-total .label { font-size: 18px; font-weight: 700; color: #333; }
+    .summary-total .value { font-size: 22px; font-weight: 700; color: #ee4d2d; }
+
+    .payment-method { display: flex; gap: 16px; flex-wrap: wrap; }
+    .payment-option {
+        flex: 1; min-width: 120px; border: 2px solid #eee; border-radius: 6px;
+        padding: 16px; text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .payment-option:hover { border-color: #ee4d2d; }
+    .payment-option.selected { border-color: #ee4d2d; background: #fff8f7; }
+    .payment-option i { font-size: 28px; color: #888; display: block; margin-bottom: 8px; }
+    .payment-option.selected i { color: #ee4d2d; }
+    .payment-option .name { font-size: 13px; font-weight: 500; color: #555; }
+    .payment-option.selected .name { color: #ee4d2d; }
+
+    .btn-place-order {
+        background: #ee4d2d; border: none; color: white; width: 100%;
+        padding: 14px; font-size: 16px; font-weight: 600; border-radius: 6px;
+        transition: background 0.2s, transform 0.1s;
+    }
+    .btn-place-order:hover { background: #d73211; transform: translateY(-1px); }
+    .btn-place-order:active { transform: translateY(0); }
+    .btn-place-order i { margin-right: 8px; }
+
+    .empty-checkout { text-align: center; padding: 60px 20px; }
+    .empty-checkout i { font-size: 80px; color: #e0e0e0; }
+    .empty-checkout h5 { margin: 20px 0 8px; color: #555; }
+
+    .secure-badge { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #00c853; padding: 12px 0; }
+    .secure-badge i { font-size: 18px; }
+</style>
+
+<div class="checkout-header">
+    <h3><i class="bi bi-credit-card me-2"></i>@ViewData["Title"]</h3>
+    <div class="step-info">Vui lòng điền thông tin giao hàng để hoàn tất đơn hàng</div>
+</div>
+
+@{
+    var cart = ViewBag.Cart as List<SV22T1020634.LTK.AppCodes.CartItem>;
+    var summary = ViewBag.Summary as (int Count, decimal Total)?;
+}
+
+@if (cart == null || cart.Count == 0)
+{
+    <div class="checkout-card">
+        <div class="empty-checkout">
+            <i class="bi bi-cart-x"></i>
+            <h5>Giỏ hàng của bạn trống!</h5>
+            <p>Bạn cần thêm sản phẩm vào giỏ hàng trước khi thanh toán.</p>
+            <a class="btn btn-primary" asp-controller="Products" asp-action="Index" style="background:#ee4d2d;border-color:#ee4d2d;border-radius:6px;">
+                <i class="bi bi-bag-check me-2"></i>Mua sắm ngay
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <form asp-action="Place" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row">
+            <!-- Left: Delivery Info -->
+            <div class="col-lg-7">
+                <div class="checkout-card">
+                    <h5><i class="bi bi-truck"></i> Thông tin giao hàng</h5>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="deliveryProvince" class="form-label">
+                                <i class="bi bi-geo-alt me-1"></i>Tỉnh / Thành phố
+                            </label>
+                            <select name="deliveryProvince" id="deliveryProvince" class="form-select" required>
+                                <option value="">-- Chọn tỉnh/thành phố --</option>
+                                <option value="Hà Nội">Hà Nội</option>
+                                <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                                <option value="Đà Nẵng">Đà Nẵng</option>
+                                <option value="Hải Phòng">Hải Phòng</option>
+                                <option value="Cần Thơ">Cần Thơ</option>
+                                <option value="Hải Dương">Hải Dương</option>
+                                <option value="Nghệ An">Nghệ An</option>
+                                <option value="Thanh Hóa">Thanh Hóa</option>
+                                <option value="Quảng Ninh">Quảng Ninh</option>
+                                <option value="Bình Dương">Bình Dương</option>
+                                <option value="An Giang">An Giang</option>
+                                <option value="Khác">Tỉnh / Thành phố khác</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label for="deliveryAddress" class="form-label">
+                                <i class="bi bi-house me-1"></i>Địa chỉ chi tiết
+                            </label>
+                            <input name="deliveryAddress" id="deliveryAddress" class="form-control"
+                                   placeholder="Số nhà, tên đường, phường/xã, quận/huyện" required />
+                            <div class="form-text">Ví dụ: 123 Nguyễn Trãi, P.5, Q.3, TP.HCM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkout-card">
+                    <h5><i class="bi bi-credit-card-2-front"></i> Phương thức thanh toán</h5>
+                    <div class="payment-method">
+                        <div class="payment-option selected" onclick="selectPayment(this, 'cod')">
+                            <i class="bi bi-cash"></i>
+                            <div class="name">Tiền mặt (COD)</div>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment(this, 'bank')">
+                            <i class="bi bi-bank"></i>
+                            <div class="name">Chuyển khoản</div>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment(this, 'momo')">
+                            <i class="bi bi-phone"></i>
+                            <div class="name">Ví MoMo</div>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment(this, 'vnpay')">
+                            <i class="bi bi-credit-card"></i>
+                            <div class="name">VNPay</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Order Summary -->
+            <div class="col-lg-5">
+                <div class="order-summary-card">
+                    <h5><i class="bi bi-bag me-2"></i>Tóm tắt đơn hàng</h5>
+                    @foreach (var item in cart)
+                    {
+                        <div class="summary-item">
+                            <div>
+                                <div class="name">@item.ProductName</div>
+                                <div class="qty">x @item.Qty</div>
+                            </div>
+                            <div class="price">@((item.Price * item.Qty).ToString("N0")) đ</div>
+                        </div>
+                    }
+                    <div class="summary-item">
+                        <span class="name">Phí vận chuyển</span>
+                        <span class="price" style="color:#00c853;">@(summary?.Total >= 500000 ? "Miễn phí" : "30.000 đ")</span>
+                    </div>
+                    <div class="summary-total">
+                        <span class="label">Tổng cộng</span>
+                        <span class="value">
+                            @{
+                                var shipping = summary?.Total >= 500000 ? 0m : 30000m;
+                                var grandTotal = summary?.Total + shipping ?? 0;
+                            }
+                            @grandTotal.ToString("N0") đ
+                        </span>
+                    </div>
+                    <div class="secure-badge">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <span>Thanh toán an toàn & bảo mật 100%</span>
+                    </div>
+                    <button type="submit" class="btn btn-place-order">
+                        <i class="bi bi-bag-check"></i>Đặt hàng ngay
+                    </button>
+                    <div class="text-center mt-3">
+                        <a asp-controller="Cart" asp-action="Index" style="color:#888;font-size:13px;text-decoration:none;">
+                            <i class="bi bi-arrow-left me-1"></i> Quay lại giỏ hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function selectPayment(el, method) {
+            document.querySelectorAll('.payment-option').forEach(function(p) { p.classList.remove('selected'); });
+            el.classList.add('selected');
+        }
+    </script>
+}

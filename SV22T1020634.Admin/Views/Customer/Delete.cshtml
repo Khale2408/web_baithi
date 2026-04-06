@@ -1,0 +1,21 @@
+﻿@model SV22T1020634.Models.Partner.Customer
+@{
+    ViewBag.Title = "Xóa Khách hàng";
+}
+<h2>Xóa Khách hàng</h2>
+<div>
+    <h3>Bạn có chắc chắn muốn xóa khách hàng này không?</h3>
+    <div>
+        <h4>@Model.CustomerName</h4>
+        <p>@Model.ContactName</p>
+        <p>@Model.Phone</p>
+        <p>@Model.Email</p>
+        <p>@Model.Address</p>
+        <p>@Model.Province</p>
+    </div>
+    <form asp-action="DeleteConfirmed" method="post">
+        <input type="hidden" asp-for="CustomerID" />
+        <button type="submit" class="btn btn-danger">Xóa</button>
+        <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>

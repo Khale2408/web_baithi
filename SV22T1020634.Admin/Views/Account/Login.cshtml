@@ -1,0 +1,207 @@
+﻿@model SV22T1020634.Models.LoginViewModel
+@{
+    ViewBag.Title = "Đăng nhập";
+    Layout = null;
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>LiteCommerce</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <link rel="stylesheet" href="~/lib/overlay-scrollbars/overlayscrollbars.min.css">
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/adminlte/css/adminlte.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body class="login-page bg-body-secondary">
+    <div class="login-box">
+        <div class="login-logo">
+            <a><b>TNP</b> Shop</a>
+        </div>
+        <div class="card">
+            <div class="card-body login-card-body">
+                <ul class="nav nav-tabs mb-3" id="authTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login-form" type="button" role="tab" aria-selected="true">
+                            Đăng nhập
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register-form" type="button" role="tab" aria-selected="false">
+                            Đăng ký
+                        </button>
+                    </li>
+                </ul>
+
+                @{
+                    var errors = ViewData.ModelState.Values.SelectMany(v => v.Errors).ToList();
+                }
+
+                @if (TempData["SuccessMessage"] is not null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                @if (errors.Count > 0)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        @foreach (var error in errors)
+                        {
+                            <p class="mb-0">@error.ErrorMessage</p>
+                        }
+                    </div>
+                }
+
+                <div class="tab-content" id="authTabsContent">
+                    <div class="tab-pane fade show active" id="login-form" role="tabpanel" aria-labelledby="login-tab">
+                        <form asp-action="Login" method="post">
+                            <div class="input-group mb-3">
+                                <input type="text" name="UserName" class="form-control" placeholder="Tên đăng nhập" autofocus />
+                                <div class="input-group-text"><span class="bi bi-person"></span></div>
+                            </div>
+
+                            <div class="input-group mb-3">
+                                <input type="password" name="Password" class="form-control" placeholder="Mật khẩu" />
+                                <div class="input-group-text"><span class="bi bi-lock-fill"></span></div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-8">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="RememberMe" id="rememberMe" value="true" />
+                                        <label class="form-check-label" for="rememberMe">Ghi nhớ</label>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="register-form" role="tabpanel" aria-labelledby="register-tab">
+                        <form asp-action="Register" method="post" id="registerForm">
+                            <div class="input-group mb-3">
+                                <input type="text" name="UserName" class="form-control" placeholder="Tên đăng nhập" />
+                                <div class="input-group-text"><span class="bi bi-person"></span></div>
+                            </div>
+                            <span class="text-danger small d-block mb-2" id="usernameError"></span>
+
+                            <div class="input-group mb-3">
+                                <input type="email" name="Email" class="form-control" placeholder="Email" />
+                                <div class="input-group-text"><span class="bi bi-envelope"></span></div>
+                            </div>
+                            <span class="text-danger small d-block mb-2" id="emailError"></span>
+
+                            <div class="input-group mb-3">
+                                <input type="text" name="DisplayName" class="form-control" placeholder="Tên hiển thị" />
+                                <div class="input-group-text"><span class="bi bi-card-text"></span></div>
+                            </div>
+                            <span class="text-danger small d-block mb-2" id="displayNameError"></span>
+
+                            <div class="input-group mb-3">
+                                <input type="password" name="Password" class="form-control" placeholder="Mật khẩu" />
+                                <div class="input-group-text"><span class="bi bi-lock-fill"></span></div>
+                            </div>
+                            <span class="text-danger small d-block mb-2" id="passwordError"></span>
+
+                            <div class="input-group mb-3">
+                                <input type="password" name="ConfirmPassword" class="form-control" placeholder="Xác nhận mật khẩu" />
+                                <div class="input-group-text"><span class="bi bi-lock-fill"></span></div>
+                            </div>
+                            <span class="text-danger small d-block mb-2" id="confirmPasswordError"></span>
+
+                            <button type="submit" class="btn btn-primary w-100">Đăng ký</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/overlay-scrollbars/overlayscrollbars.browser.es6.min.js"></script>
+    <script src="~/lib/popperjs/popper.min.js"></script>
+    <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+    <script type="module" src="~/lib/adminlte/js/adminlte.js"></script>
+    <script src="~/lib/jquery-validation/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        function isValidEmail(email) {
+            var atIndex = email.indexOf('@@');
+            if (atIndex === -1 || atIndex === 0 || atIndex === email.length - 1) return false;
+            var domain = email.substring(atIndex + 1);
+            if (!domain.includes('.')) return false;
+            var dotIndex = domain.lastIndexOf('.');
+            return dotIndex > 0 && dotIndex < domain.length - 1;
+        }
+        
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('registerForm');
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    var isValid = true;
+
+                    var errorSpans = form.querySelectorAll('.text-danger');
+                    for (var i = 0; i < errorSpans.length; i++) {
+                        errorSpans[i].textContent = '';
+                    }
+
+                    var userName = (form.querySelector('input[name="UserName"]').value || '').trim();
+                    var email = (form.querySelector('input[name="Email"]').value || '').trim();
+                    var displayName = (form.querySelector('input[name="DisplayName"]').value || '').trim();
+                    var password = form.querySelector('input[name="Password"]').value || '';
+                    var confirmPassword = form.querySelector('input[name="ConfirmPassword"]').value || '';
+
+                    if (!userName) {
+                        document.getElementById('usernameError').textContent = 'Tên đăng nhập không được để trống.';
+                        isValid = false;
+                    } else if (userName.length < 3 || userName.length > 50) {
+                        document.getElementById('usernameError').textContent = 'Tên đăng nhập phải từ 3-50 ký tự.';
+                        isValid = false;
+                    }
+
+                    if (!email) {
+                        document.getElementById('emailError').textContent = 'Email không được để trống.';
+                        isValid = false;
+                    } else if (!isValidEmail(email)) {
+                        document.getElementById('emailError').textContent = 'Email không hợp lệ.';
+                        isValid = false;
+                    }
+
+                    if (!displayName) {
+                        document.getElementById('displayNameError').textContent = 'Tên hiển thị không được để trống.';
+                        isValid = false;
+                    }
+
+                    if (!password) {
+                        document.getElementById('passwordError').textContent = 'Mật khẩu không được để trống.';
+                        isValid = false;
+                    } else if (password.length < 6 || password.length > 20) {
+                        document.getElementById('passwordError').textContent = 'Mật khẩu phải từ 6-20 ký tự.';
+                        isValid = false;
+                    }
+
+                    if (!confirmPassword) {
+                        document.getElementById('confirmPasswordError').textContent = 'Xác nhận mật khẩu không được để trống.';
+                        isValid = false;
+                    } else if (password !== confirmPassword) {
+                        document.getElementById('confirmPasswordError').textContent = 'Xác nhận mật khẩu không khớp.';
+                        isValid = false;
+                    }
+
+                    if (!isValid) {
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

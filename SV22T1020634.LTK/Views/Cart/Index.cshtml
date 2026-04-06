@@ -1,0 +1,133 @@
+﻿@model System.Collections.Generic.List<SV22T1020634.LTK.AppCodes.CartItem>
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+}
+
+<style>
+    .page-header {
+        background: white; padding: 20px 24px; border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .page-header h3 { margin: 0; color: #ee4d2d; font-size: 24px; font-weight: 600; }
+    .page-header .cart-count { font-size: 14px; color: #888; }
+
+    .cart-content { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.06); overflow: hidden; }
+
+    .cart-table th {
+        background: #fafafa; color: #555; font-weight: 600;
+        font-size: 13px; text-transform: uppercase; padding: 14px 16px;
+        border-bottom: 2px solid #eee;
+    }
+    .cart-table td { padding: 16px; vertical-align: middle; border-bottom: 1px solid #f0f0f0; }
+
+    .cart-product-img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #eee; }
+    .cart-product-name { font-weight: 600; color: #333; font-size: 15px; }
+    .cart-product-price { color: #ee4d2d; font-weight: 600; font-size: 16px; }
+
+    .qty-control-sm {
+        display: inline-flex; align-items: center; border: 1px solid #ddd; border-radius: 4px; overflow: hidden;
+    }
+    .qty-control-sm button { width: 32px; height: 34px; border: none; background: white; font-size: 16px; cursor: pointer; transition: background 0.2s; }
+    .qty-control-sm button:hover { background: #f5f5f5; }
+    .qty-control-sm input { width: 50px; height: 34px; text-align: center; border: none; border-left: 1px solid #ddd; border-right: 1px solid #ddd; font-size: 14px; font-weight: 500; }
+
+    .btn-remove { background: white; border: 1px solid #f0f0f0; color: #ccc; padding: 8px 12px; border-radius: 4px; cursor: pointer; transition: all 0.2s; }
+    .btn-remove:hover { background: #fff0f0; border-color: #ee4d2d; color: #ee4d2d; }
+
+    .cart-summary-bar {
+        background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        padding: 24px; margin-top: 20px;
+    }
+    .cart-summary-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 15px; }
+    .cart-summary-row .label { color: #666; }
+    .cart-summary-row .val { font-weight: 500; color: #333; }
+    .cart-summary-row.total { border-top: 2px dashed #eee; margin-top: 8px; padding-top: 16px; }
+    .cart-summary-row.total .label { font-size: 16px; font-weight: 600; color: #333; }
+    .cart-summary-row.total .val { font-size: 24px; font-weight: 700; color: #ee4d2d; }
+
+    .cart-summary-row.shipping-note { color: #888; font-size: 13px; font-style: italic; }
+    .btn-checkout { background: #ee4d2d; border: none; color: white; width: 100%; padding: 14px; font-size: 16px; font-weight: 600; border-radius: 6px; transition: background 0.2s; }
+    .btn-checkout:hover { background: #d73211; }
+    .btn-checkout i { margin-right: 8px; }
+
+    .empty-cart {
+        text-align: center; padding: 60px 20px;
+    }
+    .empty-cart i { font-size: 80px; color: #e0e0e0; }
+    .empty-cart h5 { margin: 20px 0 8px; color: #555; font-size: 18px; }
+    .empty-cart p { color: #999; margin-bottom: 24px; }
+</style>
+
+<div class="page-header">
+    <div>
+        <h3><i class="bi bi-cart3 me-2"></i>@ViewData["Title"]</h3>
+        <span class="cart-count">@(Model?.Count ?? 0) sản phẩm trong giỏ</span>
+    </div>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-primary" style="border-radius:4px;">
+        <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm
+    </a>
+</div>
+
+<div id="cartTableContainer">
+    <partial name="_CartTable" model="Model" />
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var container = document.getElementById('cartTableContainer');
+            container.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                var form = e.target;
+                var fd = new FormData(form);
+                try {
+                    var res = await fetch(form.action, { method: form.method, body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    if (res.ok) {
+                        var html = await res.text();
+                        container.innerHTML = html;
+                        updateHeaderCart();
+                        showToast('Cập nhật giỏ hàng thành công!', 'success');
+                    } else {
+                        showToast('Cập nhật thất bại!', 'error');
+                    }
+                } catch (err) { showToast('Lỗi: ' + err.message, 'error'); }
+            });
+
+            container.addEventListener('click', async function(e) {
+                var btn = e.target.closest('.btn-remove');
+                if (btn) {
+                    var form = btn.closest('form');
+                    if (form) {
+                        e.preventDefault();
+                        var fd = new FormData(form);
+                        try {
+                            var res = await fetch(form.action, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                            if (res.ok) {
+                                var html = await res.text();
+                                container.innerHTML = html;
+                                updateHeaderCart();
+                                showToast('Đã xóa sản phẩm khỏi giỏ!', 'success');
+                            }
+                        } catch (err) { showToast('Lỗi: ' + err.message, 'error'); }
+                    }
+                }
+            });
+        });
+
+        function updateHeaderCart() {
+            var total = document.querySelectorAll('#cartTableContainer tbody tr').length;
+            var badge = document.querySelector('.header-cart .cart-badge');
+            if (badge) badge.textContent = total;
+            else if (total > 0) {
+                var cart = document.querySelector('.header-cart');
+                if (cart) {
+                    var b = document.createElement('span');
+                    b.className = 'cart-badge';
+                    b.textContent = total;
+                    cart.appendChild(b);
+                }
+            }
+        }
+    </script>
+}

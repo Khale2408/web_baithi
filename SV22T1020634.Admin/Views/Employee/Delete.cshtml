@@ -1,0 +1,16 @@
+﻿@model SV22T1020634.Models.HR.Employee
+@{
+    ViewBag.Title = "Xóa Nhân viên";
+}
+<h2>Xóa Nhân viên</h2>
+<h3>Bạn có chắc chắn muốn xóa nhân viên này?</h3>
+<div>
+    <h4>@Model.FullName</h4>
+    <p>@Model.Email</p>
+    <p>@Model.Phone</p>
+</div>
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="EmployeeID" />
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

@@ -1,0 +1,86 @@
+﻿@model SV22T1020634.Models.Common.PagedResult<SV22T1020634.Models.Catalog.Product>
+@{
+    ViewBag.Title = "Quản lý Sản phẩm";
+}
+@section PageToolBar {
+    <button id="btnCreateProduct" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>
+        Bổ sung
+    </button>
+}
+<div class="card mb-3">
+    <div class="card-body">
+        <form id="formSearch" method="post" asp-action="Search" asp-controller="Product">
+            @Html.AntiForgeryToken()
+            <div class="input-group">
+                <input type="text" name="SearchValue" value="@Context.Request.Query["searchValue"]" class="form-control" placeholder="Tên sản phẩm..." autofocus />
+                <button class="btn btn-info d-flex align-items-center">
+                    <i class="bi bi-search me-1"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="mb-2 text-muted">
+    Danh sách này có <strong>@Model?.RowCount ?? 0</strong> sản phẩm
+</div>
+<div class="card">
+    <div class="card-body p-1">
+        <div id="productTableContainer">
+            @Html.Partial("_ProductTable", Model)
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('formSearch');
+            var btnCreate = document.getElementById('btnCreateProduct');
+            if (!form) return;
+            async function doSearch(page) {
+                var tokenInput = form.querySelector('input[name="__RequestVerificationToken"]');
+                var token = tokenInput ? tokenInput.value : '';
+                var data = new URLSearchParams(new FormData(form));
+                if (page) data.set('Page', page);
+                try {
+                    var res = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': token,
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: data.toString()
+                    });
+                    if (res.ok) {
+                        var html = await res.text();
+                        document.getElementById('productTableContainer').innerHTML = html;
+
+                        // update URL
+                        var searchVal = form.querySelector('input[name="SearchValue"], input[name="searchValue"]')?.value || '';
+                        var params = new URLSearchParams();
+                        if (searchVal) params.set('searchValue', searchVal);
+                        params.set('page', page || 1);
+                        history.replaceState(null, '', window.location.pathname + '?' + params.toString());
+                    } else {
+                        showToast('Lỗi khi tìm kiếm.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Lỗi khi tìm kiếm: ' + err.message, 'error');
+                }
+            }
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                doSearch(1);
+            });
+
+            document.getElementById('productTableContainer').addEventListener('click', function (e) {
+                var target = e.target.closest('a[data-page]');
+                if (target) { e.preventDefault(); doSearch(target.getAttribute('data-page')); return; }
+                var btn = e.target.closest('.open-modal');
+                if (btn) { e.preventDefault(); openModal(btn.getAttribute('data-url')); }
+            });
+        });
+    </script>
+}

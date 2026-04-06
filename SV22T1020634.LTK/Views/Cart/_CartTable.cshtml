@@ -1,0 +1,149 @@
+﻿@model System.Collections.Generic.List<SV22T1020634.LTK.AppCodes.CartItem>
+@using System.Linq
+
+<style>
+    .cart-table { background: white; border-radius: 6px; overflow: hidden; }
+    .cart-table th {
+        background: #fafafa; color: #555; font-weight: 600; font-size: 13px;
+        text-transform: uppercase; padding: 14px 16px; border-bottom: 2px solid #eee;
+    }
+    .cart-table td { padding: 16px; vertical-align: middle; border-bottom: 1px solid #f0f0f0; }
+    .cart-product-img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #eee; }
+    .cart-product-name { font-weight: 600; color: #333; font-size: 15px; }
+    .cart-product-price { color: #ee4d2d; font-weight: 600; }
+    .qty-input {
+        width: 60px; height: 34px; text-align: center; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;
+    }
+    .btn-update {
+        background: #fff; border: 1px solid #ddd; color: #555; padding: 6px 12px; border-radius: 4px;
+        font-size: 13px; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-update:hover { background: #ee4d2d; border-color: #ee4d2d; color: white; }
+    .btn-remove {
+        background: white; border: 1px solid #f0f0f0; color: #ccc; padding: 8px 12px; border-radius: 4px;
+        cursor: pointer; transition: all 0.2s;
+    }
+    .btn-remove:hover { background: #fff0f0; border-color: #ee4d2d; color: #ee4d2d; }
+
+    .cart-summary-box {
+        background: #fff8f7; border: 1px dashed #ffcdb7; border-radius: 8px; padding: 24px;
+        margin-top: 20px;
+    }
+    .summary-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 15px; }
+    .summary-row .label { color: #666; }
+    .summary-row .value { font-weight: 500; color: #333; }
+    .summary-row.total { border-top: 2px dashed #ee4d2d; margin-top: 8px; padding-top: 16px; }
+    .summary-row.total .label { font-size: 18px; font-weight: 700; color: #333; }
+    .summary-row.total .value { font-size: 24px; font-weight: 700; color: #ee4d2d; }
+    .shipping-note { font-size: 12px; color: #888; text-align: center; margin-top: 8px; font-style: italic; }
+    .btn-checkout {
+        background: #ee4d2d; border: none; color: white; width: 100%; padding: 14px;
+        font-size: 16px; font-weight: 600; border-radius: 6px; margin-top: 16px;
+        transition: background 0.2s, transform 0.1s;
+    }
+    .btn-checkout:hover { background: #d73211; transform: translateY(-1px); }
+    .btn-checkout:active { transform: translateY(0); }
+    .empty-cart { text-align: center; padding: 60px 20px; }
+    .empty-cart i { font-size: 80px; color: #e0e0e0; display: block; margin-bottom: 20px; }
+    .empty-cart h5 { color: #555; font-size: 18px; margin-bottom: 8px; }
+    .empty-cart p { color: #999; margin-bottom: 24px; }
+</style>
+
+@if (Model != null && Model.Any())
+{
+    <table class="table cart-table mb-0">
+        <thead>
+            <tr>
+                <th style="width:120px;">Hình ảnh</th>
+                <th>Sản phẩm</th>
+                <th style="width:160px;">Đơn giá</th>
+                <th style="width:180px;">Số lượng</th>
+                <th style="width:160px;">Thành tiền</th>
+                <th style="width:60px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <img src="@Url.Content("~/admin-images/products/" + (item.Photo ?? "nophoto.png"))"
+                             alt="@item.ProductName" class="cart-product-img"
+                             onerror="this.onerror=null;this.src='@Url.Content("~/admin-images/products/nophoto.png")'" />
+                    </td>
+                    <td>
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductID" class="cart-product-name" style="text-decoration:none;">
+                            @item.ProductName
+                        </a>
+                    </td>
+                    <td>
+                        <span class="cart-product-price">@item.Price.ToString("N0") đ</span>
+                    </td>
+                    <td>
+                        <form class="d-inline" method="post" asp-controller="Cart" asp-action="Update">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@item.ProductID" />
+                            <div class="d-flex gap-2 align-items-center">
+                                <input type="number" name="qty" value="@item.Qty" min="1" class="qty-input" />
+                                <button class="btn-update" type="submit">
+                                    <i class="bi bi-check2"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                    <td>
+                        <strong class="cart-product-price">@((item.Price * item.Qty).ToString("N0")) đ</strong>
+                    </td>
+                    <td>
+                        <form method="post" asp-controller="Cart" asp-action="Remove">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@item.ProductID" />
+                            <button class="btn-remove" type="submit">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="cart-summary-box">
+        <div class="summary-row">
+            <span class="label">Tổng sản phẩm:</span>
+            <span class="value">@Model.Sum(i => i.Qty) sản phẩm</span>
+        </div>
+        <div class="summary-row">
+            <span class="label">Tạm tính:</span>
+            <span class="value">@Model.Sum(i => i.Price * i.Qty).ToString("N0") đ</span>
+        </div>
+        <div class="summary-row">
+            <span class="label">Phí vận chuyển:</span>
+            <span class="value" style="color:#00c853;">Miễn phí</span>
+        </div>
+        <div class="summary-row total">
+            <span class="label">Tổng cộng:</span>
+            <span class="value">@Model.Sum(i => i.Price * i.Qty).ToString("N0") đ</span>
+        </div>
+        <p class="shipping-note">* Phí vận chuyển sẽ được tính khi thanh toán nếu đơn hàng dưới 500.000đ</p>
+        <a class="btn btn-checkout" asp-controller="Checkout" asp-action="Index">
+            <i class="bi bi-credit-card me-2"></i>Tiến hành thanh toán
+        </a>
+        <div class="text-center mt-3">
+            <a asp-controller="Products" asp-action="Index" style="color:#888;font-size:13px;text-decoration:none;">
+                <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="empty-cart">
+        <i class="bi bi-cart-x"></i>
+        <h5>Giỏ hàng của bạn đang trống</h5>
+        <p>Hãy thêm sản phẩm vào giỏ hàng để tiến hành mua sắm</p>
+        <a class="btn btn-primary px-5" asp-controller="Products" asp-action="Index" style="border-radius:6px;background:#ee4d2d;border-color:#ee4d2d;">
+            <i class="bi bi-bag-check me-2"></i>Mua sắm ngay
+        </a>
+    </div>
+}

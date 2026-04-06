@@ -1,0 +1,141 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .auth-page {
+        min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 40px 0;
+    }
+    .auth-card {
+        background: white; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.1);
+        padding: 40px; max-width: 420px; width: 100%; margin: 0 auto;
+    }
+    .auth-card .auth-logo { text-align: center; margin-bottom: 24px; }
+    .auth-card .auth-logo i { font-size: 52px; color: #ee4d2d; }
+    .auth-card h2 { text-align: center; color: #333; font-size: 24px; font-weight: 600; margin-bottom: 24px; }
+    .auth-card .form-label { font-weight: 500; color: #444; margin-bottom: 6px; font-size: 14px; }
+    .auth-card .form-control {
+        border-radius: 4px; padding: 10px 14px; font-size: 14px;
+        border: 1px solid #ddd; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .auth-card .form-control:focus { border-color: #ee4d2d; box-shadow: 0 0 0 3px rgba(238,77,45,.1); }
+    .auth-card .input-icon-wrapper { position: relative; }
+    .auth-card .input-icon-wrapper .form-control { padding-right: 40px; }
+    .auth-card .input-icon-wrapper .toggle-password {
+        position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+        background: none; border: none; color: #999; cursor: pointer; padding: 0; font-size: 18px;
+    }
+    .auth-card .btn-login {
+        background: #ee4d2d; border: none; color: white; width: 100%;
+        padding: 12px; font-size: 15px; font-weight: 500; border-radius: 4px;
+        transition: background 0.2s, transform 0.1s;
+    }
+    .auth-card .btn-login:hover { background: #d73211; transform: translateY(-1px); }
+    .auth-card .btn-login:active { transform: translateY(0); }
+    .auth-card .btn-google {
+        background: white; border: 1px solid #ddd; color: #444; width: 100%;
+        padding: 10px; font-size: 14px; font-weight: 500; border-radius: 4px;
+        transition: all 0.2s;
+    }
+    .auth-card .btn-google:hover { border-color: #ccc; background: #f9f9f9; }
+    .auth-card .btn-google img { width: 20px; height: 20px; margin-right: 8px; }
+    .auth-card .forgot-link { color: #ee4d2d; font-size: 13px; text-decoration: none; }
+    .auth-card .forgot-link:hover { text-decoration: underline; }
+    .auth-card .auth-divider {
+        text-align: center; margin: 20px 0; position: relative;
+    }
+    .auth-card .auth-divider::before {
+        content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #eee;
+    }
+    .auth-card .auth-divider span {
+        background: white; padding: 0 16px; position: relative; color: #999; font-size: 13px;
+    }
+    .auth-card .auth-footer { text-align: center; margin-top: 20px; color: #666; font-size: 14px; }
+    .auth-card .auth-footer a { color: #ee4d2d; text-decoration: none; font-weight: 500; }
+    .auth-card .auth-footer a:hover { text-decoration: underline; }
+    .auth-card .remember-me { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .auth-card .alert { border-radius: 4px; font-size: 14px; }
+    .auth-card .welcome-tip {
+        background: #fff8f7; border-radius: 6px; padding: 16px; margin-bottom: 20px; font-size: 13px;
+    }
+    .auth-card .welcome-tip strong { color: #ee4d2d; }
+</style>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="bi bi-box-arrow-in-right"></i>
+        </div>
+        <h2>Đăng nhập</h2>
+
+        <div class="welcome-tip">
+            <i class="bi bi-info-circle" style="color:#ee4d2d;"></i>
+            Chào mừng bạn quay trở lại! Đăng nhập để theo dõi đơn hàng và nhận ưu đãi đặc biệt.
+        </div>
+
+        <form asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label for="username" class="form-label">
+                    <i class="bi bi-person me-1"></i>Tên đăng nhập
+                </label>
+                <input type="text" name="username" id="username" class="form-control" placeholder="Nhập tên đăng nhập" required autofocus />
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">
+                    <i class="bi bi-lock me-1"></i>Mật khẩu
+                </label>
+                <div class="input-icon-wrapper">
+                    <input type="password" name="password" id="loginPassword" class="form-control"
+                           placeholder="Nhập mật khẩu" required />
+                    <button type="button" class="toggle-password" onclick="toggleLoginPassword(this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="remember-me">
+                <div class="form-check">
+                    <input type="checkbox" name="rememberMe" class="form-check-input" id="rememberMe" />
+                    <label class="form-check-label" for="rememberMe" style="font-size:13px;">Ghi nhớ đăng nhập</label>
+                </div>
+                <a href="#" class="forgot-link">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="btn btn-login">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
+            </button>
+        </form>
+
+        <div class="auth-divider"><span>hoặc đăng nhập với</span></div>
+
+        <button class="btn btn-google" type="button">
+            <i class="bi bi-google" style="color:#ea4335;margin-right:8px;font-size:18px;"></i>
+            Đăng nhập bằng Google
+        </button>
+
+        <div class="auth-footer">
+            Chưa có tài khoản? <a asp-controller="Account" asp-action="Register">Đăng ký ngay</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function toggleLoginPassword(btn) {
+            var input = document.getElementById('loginPassword');
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerHTML = '<i class="bi bi-eye-slash"></i>';
+            } else {
+                input.type = 'password';
+                btn.innerHTML = '<i class="bi bi-eye"></i>';
+            }
+        }
+    </script>
+}

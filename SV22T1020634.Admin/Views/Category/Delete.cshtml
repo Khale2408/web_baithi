@@ -1,0 +1,15 @@
+﻿@model SV22T1020634.Models.Catalog.Category
+@{
+    ViewBag.Title = "Xóa Danh mục";
+}
+<h2>Xóa Danh mục</h2>
+<h3>Bạn có chắc chắn muốn xóa danh mục này?</h3>
+<div>
+    <h4>@Model.CategoryName</h4>
+    <p>@Model.Description</p>
+</div>
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="CategoryID" />
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

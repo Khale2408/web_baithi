@@ -1,0 +1,89 @@
+﻿@model SV22T1020634.Models.Common.PagedResult<SV22T1020634.Models.Partner.Customer>
+@{
+    ViewBag.Title = "Quản lý Khách hàng";
+}
+@section PageToolBar {
+    <a href="~/Customer/Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>
+        Bổ sung
+    </a>
+}
+<div class="card mb-3">
+    <div class="card-body">
+        <form id="formSearch" method="post" asp-action="Search" asp-controller="Customer">
+            @Html.AntiForgeryToken()
+            <div class="input-group">
+                <input type="text" id="searchInput" name="SearchValue" value="@Context.Request.Query["searchValue"]" class="form-control" placeholder="Tên khách hàng..." autofocus />
+                <button class="btn btn-info d-flex align-items-center">
+                    <i class="bi bi-search me-1"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="mb-2 text-muted">
+    Danh sách này có <strong>@Model?.RowCount ?? 0</strong> khách hàng
+</div>
+<div class="card">
+    <div class="card-body p-1">
+        <div id="customerTableContainer">
+            @Html.Partial("_CustomerTable", Model)
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function debounce(fn, delay) {
+            var t;
+            return function () { clearTimeout(t); t = setTimeout(fn, delay); };
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('formSearch');
+            var input = document.getElementById('searchInput');
+            async function doSearch(page) {
+                var url = form.action;
+                var data = new URLSearchParams(new FormData(form));
+                if (page) data.set('Page', page);
+                try {
+                    var res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '', 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: data.toString()
+                    });
+                    if (res.ok) {
+                        var html = await res.text();
+                        document.getElementById('customerTableContainer').innerHTML = html;
+                        var searchVal = form.querySelector('input[name="SearchValue"], input[name="searchValue"]')?.value || '';
+                        var params = new URLSearchParams();
+                        if (searchVal) params.set('searchValue', searchVal);
+                        params.set('page', page || 1);
+                        history.replaceState(null, '', window.location.pathname + '?' + params.toString());
+                    }
+                } catch (err) { console.error(err); showToast('Lỗi khi tìm kiếm: ' + err.message, 'error'); }
+            }
+            var debounced = debounce(function () { doSearch(1); }, 300);
+            input.addEventListener('keyup', debounced);
+            document.getElementById('customerTableContainer').addEventListener('click', function (e) {
+                var target = e.target.closest('a[data-page]');
+                if (target) { e.preventDefault(); doSearch(target.getAttribute('data-page')); return; }
+                var btn = e.target.closest('.open-modal');
+                if (btn) { e.preventDefault(); openModal(btn.getAttribute('data-url')); }
+            });
+            async function openModal(url) {
+                try {
+                    var res = await fetch(url, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (res.ok) {
+                        var html = await res.text();
+                        document.querySelector('#dialogModal .modal-content').innerHTML = html;
+                        var modalEl = document.getElementById('dialogModal');
+                        var modal = new bootstrap.Modal(modalEl);
+                        modal.show();
+                    }
+                } catch (err) { console.error(err); showToast('Lỗi: ' + err.message, 'error'); }
+            }
+        });
+    </script>
+}

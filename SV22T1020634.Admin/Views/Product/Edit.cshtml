@@ -1,0 +1,32 @@
+﻿@model SV22T1020634.Models.Catalog.Product
+@{
+    ViewBag.Title = "Chỉnh sửa Sản phẩm";
+}
+<h2>Chỉnh sửa Sản phẩm</h2>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="ProductID" />
+    <div class="form-group">
+        <label for="ProductName">Tên sản phẩm</label>
+        <input asp-for="ProductName" class="form-control" />
+        <span asp-validation-for="ProductName" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label for="Price">Giá</label>
+        <input asp-for="Price" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label for="Quantity">Số lượng</label>
+        <input asp-for="Quantity" class="form-control" />
+        <span asp-validation-for="Quantity" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>
+
+@{
+    //if (Model.ProductId > 0) {
+    await Html.RenderPartialAsync("ListPhotos");
+    await Html.RenderPartialAsync("ListAttributes");
+    // }
+}

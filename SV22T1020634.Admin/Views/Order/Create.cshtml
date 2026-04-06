@@ -1,0 +1,244 @@
+﻿@model SV22T1020634.Models.Sales.Order
+@{
+    ViewBag.Title = "Thêm mới Đơn hàng";
+}
+<h2>Thêm mới Đơn hàng</h2>
+
+<div class="row">
+    <!-- Tìm kiếm & chọn mặt hàng -->
+    <div class="col-4">
+        <div class="card card-outline card-primary h-100">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-search"></i>
+                    Lựa chọn hàng cần bán
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <!-- Search -->
+                <form id="searchForm" class="mb-3">
+                    <div class="input-group">
+                        <input class="form-control"
+                               id="searchValue"
+                               name="searchValue"
+                               placeholder="Nhập tên mặt hàng cần tìm" autofocus />
+                        <button type="button" class="btn btn-primary" id="searchBtn">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Danh sách mặt hàng -->
+                <div id="productListContainer">
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-inbox"></i>
+                        <p>Nhập tên sản phẩm và bấm tìm kiếm</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Giỏ hàng và thông tin khách hàng -->
+    <div class="col-8">
+        <!-- Giỏ hàng -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-outline card-success">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-cart"></i>
+                            Danh sách mặt hàng đã chọn
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+                        <div id="cartTableContainer">
+                            <partial name="_CartTable" model="@(ViewBag.Cart as List<SV22T1020634.Models.Sales.OrderDetailViewInfo>)" />
+                        </div>
+
+                        <div class="text-end">
+                            <a class="btn btn-sm btn-danger mt-2 open-modal"                               
+                               href="~/Order/ClearCart">
+                                <i class="bi bi-trash"></i>
+                                Xóa giỏ hàng
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Thông tin khách hàng và nơi giao hàng -->
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="card card-outline card-info">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-person"></i>
+                            Thông tin khách hàng & nơi giao hàng
+                        </h5>
+                    </div>
+
+                    <div class="card-body" style="background: white !important;">
+                        @if (TempData["Error"] != null)
+                        {
+                            <div class="alert alert-danger">
+                                @TempData["Error"]
+                            </div>
+                        }
+                        <form method="post">
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label" style="color: #000 !important;">Khách hàng</label>
+                                <div class="col-md-10">
+                                    <select class="form-select" name="CustomerID" asp-items="@(ViewBag.Customers as SelectList)" style="color: #000 !important; background: white !important;">
+                                        <option value="">-- Chọn khách hàng --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label" style="color: #000 !important;">Tỉnh/thành</label>
+                                <div class="col-md-10">
+                                    <select class="form-select" name="DeliveryProvince" asp-items="@(ViewBag.Provinces as SelectList)" style="color: #000 !important; background: white !important;">
+                                        <option value="">-- Chọn Tỉnh/thành giao hàng --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label" style="color: #000 !important;">Địa chỉ</label>
+                                <div class="col-md-10">
+                                    <textarea class="form-control" name="DeliveryAddress" rows="2" style="color: #000 !important; background: white !important;"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <button class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i>
+                                    Lập đơn hàng
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Search products via AJAX
+    function searchProducts(page = 1) {
+        const searchValue = document.getElementById('searchValue').value;
+        
+        fetch(`@Url.Action("SearchProducts", "Order")?searchValue=${encodeURIComponent(searchValue)}&page=${page}&pageSize=10`)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('productListContainer').innerHTML = html;
+                // Re-attach event listeners to new buttons and pagination links
+                attachAddToCartListeners();
+                attachPaginationListeners();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('productListContainer').innerHTML = `<div class="alert alert-danger">Lỗi tải dữ liệu: ${error.message}</div>`;
+            });
+    }
+
+    // Load products on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle search button click
+        const searchBtn = document.getElementById('searchBtn');
+        if (searchBtn) {
+            searchBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                searchProducts(1);
+            });
+        }
+
+        // Handle Enter key in search input
+        const searchValue = document.getElementById('searchValue');
+        if (searchValue) {
+            searchValue.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    searchProducts(1);
+                }
+            });
+        }
+
+        // Re-attach "Add to Cart" listeners after products loaded
+        attachAddToCartListeners();
+    });
+
+    // Function to refresh cart display
+    function refreshCartTable() {
+        fetch('@Url.Action("GetCartTable", "Order")')
+            .then(response => response.text())
+            .then(html => {
+                const cartContainer = document.getElementById('cartTableContainer');
+                if (cartContainer) {
+                    cartContainer.innerHTML = html;
+                }
+            })
+            .catch(error => console.error('Error refreshing cart:', error));
+    }
+
+    // Function to attach "Add to Cart" event listeners
+    function attachAddToCartListeners() {
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.removeEventListener('click', handleAddToCart);
+            btn.addEventListener('click', handleAddToCart);
+        });
+    }
+
+    // Function to attach pagination event listeners
+    function attachPaginationListeners() {
+        document.querySelectorAll('.search-page-link').forEach(link => {
+            link.removeEventListener('click', handlePaginationClick);
+            link.addEventListener('click', handlePaginationClick);
+        });
+    }
+
+    // Handle pagination click
+    function handlePaginationClick(e) {
+        e.preventDefault();
+        const page = this.dataset.page;
+        if (page) {
+            searchProducts(parseInt(page));
+        }
+    }
+
+    // Handle "Add to Cart" click
+    function handleAddToCart(e) {
+        e.preventDefault();
+        
+        const productID = this.dataset.productId;
+        const quantity = parseInt(this.parentElement.querySelector('input[name="quantity"]').value);
+        
+        fetch('@Url.Action("AddToCart", "Order")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                productID: productID,
+                quantity: quantity
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Refresh cart table WITHOUT reloading page (no alert)
+                refreshCartTable();
+            } else {
+                alert('Lỗi: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Lỗi: ' + error.message);
+        });
+    }
+</script>
